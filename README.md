@@ -22,3 +22,9 @@ Copy a skill directory into the skills folder your agent runtime reads, for exam
 ## License
 
 Apache-2.0. See `LICENSE`.
+
+## Skills
+
+| Skill | Trigger / description | Path |
+| --- | --- | --- |
+| `cv-seniority-audit` | Trigger: mejora mi CV, exprime seniority, audita mi CV, improve my CV, express seniority, audit my CV, CV seniority, LinkedIn impact bullets. Audits a CV and LinkedIn PDF for earned but under-expressed seniority and delivers evidence-bound rewrites, an ATS pass, a change ledger, a STAR and war-story bank, and an oral practice kit in chat. | `.agents/skills/cv-seniority-audit/SKILL.md` |
