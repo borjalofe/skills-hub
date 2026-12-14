@@ -1,6 +1,8 @@
 # skills-hub
 
-Portable agent skills for public use.
+Agent skills I use, for real work and for job hunting.
+
+Some come from problems I hit myself. Others come from problems I watched other people hit. Each one ships as a runtime contract with hard rules, decision gates, references and templates, so the agent follows a procedure instead of improvising advice.
 
 ## Layout
 
