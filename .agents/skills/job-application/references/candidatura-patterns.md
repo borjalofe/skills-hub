@@ -11,7 +11,7 @@ Portable patterns extracted from an internal application workflow, and the parts
 5. **Single threshold.** The user's number decides. The skill suggests once and never negotiates.
 6. **Noise as a fact.** Under 50% is labeled noise in the output whether or not the user proceeds. It informs without blocking what they are allowed to do.
 7. **Drift reconciliation.** When the CV and the live profile disagree, the profile wins for the profile sub-assessment and both versions are shown. Averages hide the problem.
-8. **Cooldown awareness.** Companies often apply a roughly six month reapply window. Mention it when the user reports a recent application to the same company, and invent no history.
+8. **Cooldown awareness.** Some companies enforce a reapply window, commonly around six months. Mention it when the user reports a recent application to the same company, and invent no history.
 9. **Recorded overrides.** An override is written into the output as `squeeze-override: true`. A silent override becomes a lie by omission in the next application.
 10. **Delivery boundary.** Every run ends by saying what was written and what was not.
 

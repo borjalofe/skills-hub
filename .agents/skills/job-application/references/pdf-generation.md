@@ -24,7 +24,7 @@ Write exactly two files unless the user asked for more:
 <Name>-<Role>-Cover.pdf
 ```
 
-Sanitize the name to letters, digits, and hyphens. No spaces in the filename, no company branding, no date suffix that will confuse the next application.
+Sanitize the name to ASCII letters, digits, and hyphens: transliterate accents (`Núñez` to `Nunez`), and if transliteration would empty the name, keep the role alone. No spaces in the filename, no company branding, no date suffix that will confuse the next application.
 
 ## Verify before claiming success
 
@@ -32,10 +32,10 @@ For each final:
 
 - the file exists and is larger than a few KB;
 - it opens as a PDF, checked by header bytes;
-- it has a text layer: `pdftotext <file> -` returns the candidate's name and the first heading, which also proves the ATS can read it;
-- the page count is sane: two pages for a CV, one for the letter.
+- it has a text layer, checked with `pdftotext <file> -`, which must return the candidate's name and the first heading; when no text extractor exists, use `pdfinfo` or `strings` and report `text layer: not verified` instead of claiming it;
+- the page count is sane: two pages for a CV, one for the letter. Outside that band is a reported warning, never a silent fix, and a longer CV stands when the user asked for one.
 
-A PDF that renders but has no text layer is an ATS failure, so treat it as a failure and say so.
+A PDF that renders with no readable text is an ATS failure: report it as failed and fix the pipeline. A final that fails verification is never deleted to hide the failure; it stays where it is and the report says `failed verification`.
 
 ## Delete intermediates
 

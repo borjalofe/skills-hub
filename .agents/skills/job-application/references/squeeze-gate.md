@@ -31,7 +31,7 @@ A signal counts only with a pointer: a document line, or a statement the candida
 ## Verdicts
 
 - `PASS` - most signals are present and stated. Continue to Match.
-- `WEAK` - evidence exists but is buried, or two or more signals are unexpressed. Continue only with consent; recommend the handoff first.
+- `WEAK` - evidence exists but is buried, or two or more signals are unexpressed. Recommend the handoff first and stop; continue only after an explicit override.
 - `FAIL` - duty-only or activity-only. Every bullet describes tasks. Recommend the handoff and do not draft.
 
 ## Handoff block
@@ -46,16 +46,16 @@ Top blockers:
 1. <blocker with the document pointer>
 2. ...
 Handoff: cv-seniority-audit rewrites this CV and builds the story bank.
-Proceed anyway? Reply "continue unsqueezed" to override.
+Proceed anyway? Say so in your own words, for example "continue unsqueezed", to override.
 ```
 
 Then stop. Do not draft the tailored CV or the cover letter until the user overrides or a squeezed CV arrives.
 
 ## Override
 
-An override is a sentence from the user in this session that they want to continue despite the verdict. When it happens:
+An override is any sentence from the user in this session saying they want to continue despite the verdict. The suggested phrase is an example, not a password: "go ahead", "sí, seguí", or "continue anyway" all count. Silence, a topic change, or a question does not. When it happens:
 
-- record `squeeze-override: true` in the session parameters and in the checklist section;
+- record `squeeze-override: true` in the session parameters and in the checklist section of the delivery;
 - keep the verdict and the blockers visible in the output, never softened;
 - continue to Match and drafting as normal;
 - never write or imply that the CV now expresses the missing signals.

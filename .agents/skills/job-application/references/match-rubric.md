@@ -14,7 +14,7 @@ A requirement nobody can evidence goes to `MUST` and counts against the candidat
 
 ## Scoring
 
-weight: `MUST` 70%, `NICE` 20%, `HOUSE` relevance 10%.
+Default weights: `MUST` 70%, `NICE` 20%, `HOUSE` relevance 10%. They are a starting heuristic, not a measurement: if you change them, report the weights you used on the method line.
 
 For each list, score coverage from 0 to 1 using evidence:
 
@@ -27,7 +27,7 @@ For each list, score coverage from 0 to 1 using evidence:
 Show the arithmetic in one line, for example:
 
 ```
-Match 62% = 70*0.71 (5 of 7 must) + 20*0.50 (2 of 4 nice) + 10*0.80 (product adjacent)
+Match 68% = 70*0.71 (5 of 7 must) + 20*0.50 (2 of 4 nice) + 10*0.80 (product adjacent)
 ```
 
 Rules that hold regardless of the arithmetic:
@@ -36,29 +36,32 @@ Rules that hold regardless of the arithmetic:
 - A hard blocker (language level, work permit, mandatory on-site, wrong seniority band) caps the score at 49 and is named as a blocker, not a gap.
 - Two readings of the same fact (CV says 3 years, LinkedIn says 2) use the lower one and log the drift.
 
-## LinkedIn drift
+## LinkedIn corroboration
 
-The live profile is the public claim, so it governs the LinkedIn sub-assessment:
+LinkedIn is not a term in the Match formula. It never adds to nor subtracts from the number; it reports how far the public profile backs the score:
 
-- CV claims X, LinkedIn supports X: no drift.
-- CV claims X, LinkedIn is silent: drift, `unsupported on LinkedIn`, and the LinkedIn component scores as absent.
-- CV claims X, LinkedIn states something else: drift, LinkedIn wins for the LinkedIn sub-assessment, list both versions.
-- Live read blocked: mark `LinkedIn BLOCKED`, score from the CV alone, and say the score is CV-only.
+- supported: the profile states the claims the CV leans on.
+- silent: the CV claims it, the profile does not. Report `unsupported on LinkedIn: <claim>`. The score stands, reported as CV-only.
+- contradictory: dates, titles, employers, or numbers differ. List both versions and ask which is correct before drafting. Never draft from the wrong one.
+- `BLOCKED`: the profile could not be read. Report the score as CV-only.
 
-Never average two contradictory versions into a middle number.
+Because the profile does not enter the arithmetic, a silent profile and a supported one can share a number; the corroboration line is what differs. Never average two contradictory versions.
 
 ## Threshold
 
 Ask for the user's threshold if they did not state it, and suggest 50% once:
 
 ```
-No threshold given. 50% is a common floor, but your number decides.
+No threshold given. 50% is a common convention rather than a measured statistic, and your number decides.
 ```
 
-The suggestion is never applied without their answer. When the user gives a number, that number governs - including a number below 50%.
+The user's number governs, including a number below 50%. Two replies need a defined path:
 
-- `Match >= threshold`: proceed to the tailored pack.
-- `Match < threshold`: stop. Deliver the read only, and say exactly what a change of decision would require.
+- a number: that number is the threshold;
+- no number, or a refusal to set one: apply the suggested 50% and report `threshold 50% (suggested, no value given)`. Never ask twice.
+
+- `Match >= threshold`: proceed to the tailored pack, unless a hard blocker applies and the user has not overridden it.
+- `Match < threshold`: stop. Deliver the read only, and say exactly what a change of decision would require. The explicit override path described under the noise rule applies here too.
 
 ## Noise rule
 
@@ -69,18 +72,20 @@ noise: true
 This application is noise (42% match, under the 50% floor).
 ```
 
-The label appears in the Match block, in the checklist, and in the closing summary. It is a fact about the application, not a judgment about the candidate, and the output says so once.
+The label appears in exactly three places: the Match block, the checklist, and the closing line of the delivery. It never appears inside the tailored CV or the cover letter, which are submission artifacts a recruiter reads. It is a fact about the application, not a judgment about the candidate, and the output says it once per place.
+
+An override is the user saying they want to continue anyway. It is recorded as `squeeze-override` and it lifts the threshold stop, never the noise label.
 
 ## Worked cases
 
 | Case | Threshold | Override | Result |
 | --- | --- | --- | --- |
-| 62% | none given, 50% suggested, user answers 60 | no | Proceed; no noise label |
-| 42% | 40 | yes | Proceed with drafts, `noise: true` in every section |
-| 42% | 50 | no | Stop: read only, no tailored CV, no cover letter |
+| 68% `70*0.71 + 20*0.50 + 10*0.80` | none given, 50% suggested, user answers 60 | no | Proceed; no noise label |
+| 42% `70*0.40 + 20*0.45 + 10*0.50` | 40 | yes | Proceed with drafts, `noise: true` in the Match block, the checklist, and the closing line |
+| 42% `70*0.40 + 20*0.45 + 10*0.50` | 50 | no | Stop: read only, no tailored CV, no cover letter |
 | 42% | 50 | yes | Proceed with drafts, `noise: true`, and the stop recommendation restated |
 | 55% | 60 | no | Stop: read only, name the two must-haves that would move it |
-| 38% with language blocker | any | any | `noise: true`, blocker named, capped score explained |
+| 38% with language blocker | any | any | `noise: true`, blocker named, capped score explained, cap lifted only by an explicit override |
 
 ## Deal-breakers
 

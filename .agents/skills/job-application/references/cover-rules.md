@@ -10,10 +10,12 @@ Three paragraphs, 120 to 200 words, in the offer's language. Short enough that a
 
 **Paragraph 3 - honest close.** What the candidate brings, stated at the level the evidence supports, plus one concrete next step. No pleading, no flattery, no promise of what they would "love to".
 
+Two paragraphs is the only sanctioned exception: when no evidenced example exists, paragraph 2 becomes `TODO: evidenced example`. It is never delivered as finished.
+
 ## Inputs
 
 - Missing "why this company": ask. A generic paragraph is worse than a shorter letter.
-- Missing an evidenced example: ask for one, and if the candidate cannot supply it, write two paragraphs with `TODO: evidenced example` and list the hole. Never invent an anecdote.
+- Missing an evidenced example: ask for one, and if the candidate cannot supply it, deliver paragraphs 1 and 3 with `TODO: evidenced example` where paragraph 2 belongs, and list the hole under open questions. Never invent an anecdote.
 - Missing the hiring manager name: address the team or leave it off. Never guess a name.
 - The offer names a stack the candidate lacks: do not claim it. Name the adjacent experience and the ramp honestly.
 
@@ -32,4 +34,4 @@ Also banned: any metric that is not in the CV or confirmed; any claim the CV can
 
 ## Length
 
-Under 120 words reads as careless for a senior role; over 200 reads as a summary of the CV. Count them before delivering, and report the count in the delivery notes.
+Under 120 words rarely carries one concrete example; over 200 reads as a summary of the CV. Count the words before delivering and report the count in the delivery notes.
