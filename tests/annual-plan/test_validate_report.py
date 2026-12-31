@@ -151,7 +151,7 @@ class FailureReasonTest(unittest.TestCase):
 
     def test_objective_missing_title(self):
         self.assert_reason(
-            VALID.replace(OBJECTIVE_MARKER, "### 1.1"),
+            VALID.replace(OBJECTIVE_MARKER, "### 1.1", 1),
             "objective is missing its title",
         )
 
@@ -198,7 +198,7 @@ class FailureReasonTest(unittest.TestCase):
 
     def test_sub_objective_missing_title(self):
         self.assert_reason(
-            VALID.replace(SUB_MARKER, "#### 1.1.1"),
+            VALID.replace(SUB_MARKER, "#### 1.1.1", 1),
             "sub-objective is missing its title",
         )
 
@@ -267,7 +267,9 @@ class FailureReasonTest(unittest.TestCase):
     def test_sub_objective_before_any_objective(self):
         self.assert_reason(
             VALID.replace(
-                OBJECTIVE_MARKER, "#### 1.1.1 Orphan step\n\n" + OBJECTIVE_MARKER
+                OBJECTIVE_MARKER,
+                "#### 1.1.1 Orphan step\n\n" + OBJECTIVE_MARKER,
+                1,
             ),
             "sub-objective outside an objective: 1.1.1 Orphan step",
         )
@@ -275,14 +277,14 @@ class FailureReasonTest(unittest.TestCase):
     def test_subsection_before_any_objective(self):
         self.assert_reason(
             VALID.replace(
-                OBJECTIVE_MARKER, "#### SMART\n\n" + OBJECTIVE_MARKER
+                OBJECTIVE_MARKER, "#### SMART\n\n" + OBJECTIVE_MARKER, 1
             ),
             "subsection outside an objective: SMART",
         )
 
     def test_unknown_level4_heading_outside_template(self):
         self.assert_reason(
-            VALID.replace(OBJECTIVE_MARKER, "#### Notes\n\n" + OBJECTIVE_MARKER),
+            VALID.replace(OBJECTIVE_MARKER, "#### Notes\n\n" + OBJECTIVE_MARKER, 1),
             "section outside template: Notes",
         )
 
@@ -315,7 +317,7 @@ class FailureReasonTest(unittest.TestCase):
     def test_unexpected_content_before_first_objective(self):
         self.assert_reason(
             VALID.replace(
-                OBJECTIVE_MARKER, "A stray paragraph.\n\n" + OBJECTIVE_MARKER
+                OBJECTIVE_MARKER, "A stray paragraph.\n\n" + OBJECTIVE_MARKER, 1
             ),
             "unexpected content before the first objective",
         )
