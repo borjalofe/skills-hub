@@ -64,34 +64,58 @@ SUB_MARKER = "#### 1.1.1 Sub-objective one"
 SOURCES_MARKER = "## 2. Sources"
 
 
-def run_validator(text):
-    with tempfile.TemporaryDirectory() as scratch:
-        path = Path(scratch) / "report.md"
-        path.write_text(text, encoding="utf-8")
+def run_validator(text=None, path=None, args=None):
+    if args is not None:
         return subprocess.run(
-            [sys.executable, str(VALIDATOR), str(path)],
+            [sys.executable, str(VALIDATOR), *args],
+            capture_output=True,
+            text=True,
+        )
+    with tempfile.TemporaryDirectory() as scratch:
+        target = path
+        if target is None:
+            target = Path(scratch) / "report.md"
+            target.write_text(text, encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, str(VALIDATOR), str(target)],
             capture_output=True,
             text=True,
         )
 
 
-def run_fixture():
-    return subprocess.run(
-        [sys.executable, str(VALIDATOR), str(FIXTURE_REPORT)],
-        capture_output=True,
-        text=True,
-    )
-
-
 class ValidReportTest(unittest.TestCase):
     def test_fixture_report_exits_zero_with_empty_stderr(self):
-        result = run_fixture()
+        result = run_validator(path=FIXTURE_REPORT)
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stderr, "")
         self.assertEqual(result.stdout, "")
 
     def test_minimal_valid_report_exits_zero(self):
         result = run_validator(VALID)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stderr, "")
+
+    def test_valid_report_without_sources_section_exits_zero(self):
+        text = VALID.split(SOURCES_MARKER)[0]
+        result = run_validator(text)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stderr, "")
+
+    def test_five_objectives_exit_zero(self):
+        block = VALID.split("## 1. Objectives\n")[1].split(SOURCES_MARKER)[0]
+        head = VALID.split("## 1. Objectives\n")[0]
+        sources = VALID.split(SOURCES_MARKER)[1]
+        result = run_validator(
+            head + "## 1. Objectives\n" + block * 5 + SOURCES_MARKER + sources
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stderr, "")
+
+    def test_four_sub_objectives_exit_zero(self):
+        start = VALID.index(SUB_MARKER)
+        end = VALID.index(SOURCES_MARKER, start)
+        block = VALID[start:end]
+        result = run_validator(VALID[:start] + block * 4 + VALID[end:])
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stderr, "")
 
@@ -227,6 +251,44 @@ class FailureReasonTest(unittest.TestCase):
         self.assert_reason(
             VALID.replace("- **Internal risks and mitigation**: one risk, one mitigation.\n", "", 1),
             "pre-mortem has no risk entry",
+        )
+
+    def test_usage_without_path_argument_exits_two(self):
+        result = run_validator(args=[])
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(
+            result.stderr, "usage: validate_report.py <report.md>\n"
+        )
+
+    def test_sub_objective_before_any_objective(self):
+        self.assert_reason(
+            VALID.replace(
+                OBJECTIVE_MARKER, "#### 1.1.1 Orphan step\n\n" + OBJECTIVE_MARKER
+            ),
+            "sub-objective outside an objective: 1.1.1 Orphan step",
+        )
+
+    def test_subsection_before_any_objective(self):
+        self.assert_reason(
+            VALID.replace(
+                OBJECTIVE_MARKER, "#### SMART\n\n" + OBJECTIVE_MARKER
+            ),
+            "subsection outside an objective: SMART",
+        )
+
+    def test_unknown_level4_heading_outside_template(self):
+        self.assert_reason(
+            VALID.replace(OBJECTIVE_MARKER, "#### Notes\n\n" + OBJECTIVE_MARKER),
+            "section outside template: Notes",
+        )
+
+    def test_objective_with_empty_smart_subsection(self):
+        self.assert_reason(
+            VALID.replace(
+                "- **SMART**: Reach the objective by 31 December 2031.\n", "", 1
+            ),
+            "objective has an empty SMART subsection",
         )
 
     def test_section_outside_template(self):
