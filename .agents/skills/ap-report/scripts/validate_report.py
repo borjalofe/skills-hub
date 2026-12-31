@@ -8,7 +8,8 @@ an objectives section holding 1 to 5 objectives, each with a title, an
 SMART subsection, a goal card with its four fields and a pre-mortem with
 at least one risk entry, and 1 to 4 sub-objectives per objective with the
 same shape; an optional sources section whose entries carry only title,
-kind and URI; and no section outside the template.
+kind and URI, with no missing field and no free text beside the entries;
+and no section outside the template.
 
 Exit 1 with one line "ERROR: <reason>" on stderr when the report breaks a
 rule: a missing objectives section, a duplicated Objectives or Sources
@@ -36,6 +37,7 @@ GOAL_CARD_FIELDS = [
 ]
 SUBSECTIONS = {"smart": "SMART", "goal card": "goal card", "pre-mortem": "pre-mortem"}
 SOURCE_FIELDS = {"title", "kind", "uri"}
+SOURCE_LABELS = (("title", "Title"), ("kind", "Kind"), ("uri", "URI"))
 
 
 def _split_sections(lines):
@@ -204,12 +206,29 @@ def validate(text):
         (s for s in sections if SOURCES_RE.match(s["heading"])), None
     )
     if sources_section is not None:
+        entries = []
+        current_entry = None
         for _, line in sources_section["lines"]:
-            match = FIELD_RE.match(line.strip())
-            if match and match.group(1).strip().lower() not in SOURCE_FIELDS:
-                return "source entry has unexpected field: %s" % (
-                    match.group(1).strip()
-                )
+            stripped = line.strip()
+            if not stripped:
+                continue
+            match = FIELD_RE.match(stripped)
+            if not match:
+                return "unexpected content in sources"
+            field = match.group(1).strip()
+            key = field.lower()
+            if key not in SOURCE_FIELDS:
+                return "source entry has unexpected field: %s" % field
+            if key == "title":
+                current_entry = {}
+                entries.append(current_entry)
+            elif current_entry is None:
+                return "source entry is missing field: Title"
+            current_entry[key] = True
+        for entry in entries:
+            for key, label in SOURCE_LABELS:
+                if key not in entry:
+                    return "source entry is missing field: %s" % label
 
     return None
 
