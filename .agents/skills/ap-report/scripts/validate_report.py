@@ -49,6 +49,12 @@ SOURCE_LABELS = (("title", "Title"), ("kind", "Kind"), ("uri", "URI"))
 
 
 def _split_sections(lines):
+    """Group report lines under their level-2 headings.
+
+    Every stored pair is (line_index, line), where line_index is the
+    zero-based absolute line number of that line in the whole report text,
+    not a position relative to its section.
+    """
     sections = []
     current = None
     for index, line in enumerate(lines):
@@ -188,6 +194,7 @@ def validate(text):
             return "section outside template: %s" % heading
 
         if current_actor is not None and current_part is not None:
+            # line_index is the zero-based absolute report line.
             current_actor["parts"][current_part].append((line_index, line))
 
     if not objectives:
