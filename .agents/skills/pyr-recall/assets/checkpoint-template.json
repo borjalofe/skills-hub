@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "window": {
+    "start": "YYYY-MM-DD",
+    "end": "YYYY-MM-DD"
+  },
+  "completed_week_index": 0
+}
