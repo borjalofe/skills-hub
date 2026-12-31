@@ -3,6 +3,10 @@
 
 Invocation: python3 validate_report.py <report.md>
 
+Exit 2 with the usage line when the argument count is wrong, or with one
+line "ERROR: <reason>" on stderr when the report path cannot be read or
+decoded.
+
 Exit 0 with no output when the report satisfies the ap-report template:
 an objectives section holding 1 to 5 objectives, each with a title, an
 SMART subsection, a goal card with its four fields and a pre-mortem with
@@ -11,9 +15,7 @@ same shape; an optional sources section whose entries carry only title,
 kind and URI; and no section outside the template.
 
 Exit 1 with one line "ERROR: <reason>" on stderr when the report breaks a
-rule. Exit 2 with one line "ERROR: <reason>" on stderr when the report
-path cannot be read or decoded, and with the usage line when the argument
-count is wrong. The validator never writes to any file.
+rule. The validator never writes to any file.
 """
 
 import re
