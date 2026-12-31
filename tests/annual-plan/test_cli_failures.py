@@ -61,6 +61,17 @@ class CliFailureTest(unittest.TestCase):
         self.assertTrue(lines[0].startswith("ERROR: cannot read "))
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_path_with_newline_exits_two_with_one_line(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            path = Path(scratch) / "report\nname.md"
+            result = run_args(str(path))
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        lines = stderr_lines(result)
+        self.assertEqual(len(lines), 1)
+        self.assertTrue(lines[0].startswith("ERROR: cannot read "))
+        self.assertNotIn("Traceback", result.stderr)
+
     def test_invalid_utf8_path_exits_two_with_one_line(self):
         with tempfile.TemporaryDirectory() as scratch:
             path = Path(scratch) / "binary.md"

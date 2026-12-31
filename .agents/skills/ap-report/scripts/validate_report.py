@@ -245,10 +245,10 @@ def main(argv):
         with open(argv[1], encoding="utf-8") as handle:
             text = handle.read()
     except OSError:
-        print("ERROR: cannot read %s" % argv[1], file=sys.stderr)
+        print("ERROR: cannot read %r" % argv[1], file=sys.stderr)
         return 2
     except UnicodeDecodeError:
-        print("ERROR: cannot decode %s" % argv[1], file=sys.stderr)
+        print("ERROR: cannot decode %r" % argv[1], file=sys.stderr)
         return 2
     error = validate(text)
     if error is not None:
