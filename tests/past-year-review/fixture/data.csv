@@ -1,0 +1,25 @@
+date,activity,peak_emotion,sign
+2026-01-15,deep work block,energized,POSITIVE
+2026-02-15,team sync,drained,NEGATIVE
+2026-03-15,family dinner,energized,POSITIVE
+2026-04-15,reading session,drained,NEGATIVE
+2026-05-15,side project session,energized,POSITIVE
+2026-06-15,gym class,drained,NEGATIVE
+2026-07-15,cooking new recipe,energized,POSITIVE
+2026-08-15,morning run,drained,NEGATIVE
+2026-09-15,deep work block,energized,POSITIVE
+2026-10-15,team sync,drained,NEGATIVE
+2026-11-15,family dinner,energized,POSITIVE
+2026-12-15,reading session,drained,NEGATIVE
+2026-01-27,side project session,proud,POSITIVE
+2026-02-27,gym class,frustrated,NEGATIVE
+2026-03-27,cooking new recipe,proud,POSITIVE
+2026-04-27,morning run,frustrated,NEGATIVE
+2026-05-27,deep work block,proud,POSITIVE
+2026-06-27,team sync,frustrated,NEGATIVE
+2026-07-27,family dinner,proud,POSITIVE
+2026-08-27,reading session,frustrated,NEGATIVE
+2026-09-27,side project session,proud,POSITIVE
+2026-10-27,gym class,frustrated,NEGATIVE
+2026-11-27,cooking new recipe,proud,POSITIVE
+2026-12-27,morning run,frustrated,NEGATIVE
