@@ -16,8 +16,8 @@ kind and URI, with no missing field and no free text beside the entries;
 and no section outside the template.
 
 Exit 1 with one line "ERROR: <reason>" on stderr when the report breaks a
-rule: a missing objectives section, a duplicated Objectives or Sources
-section, content before the first objective, an objective or sub-objective
+rule: a missing objectives section, a duplicated template section,
+content before the first objective, an objective or sub-objective
 out of the template shape, and a section outside the template. The
 validator never writes to any file.
 """
@@ -25,8 +25,12 @@ validator never writes to any file.
 import re
 import sys
 
-OBJECTIVES_RE = re.compile(r"^##\s+(?:\d+\.\s*)?Objectives\s*$", re.IGNORECASE)
-SOURCES_RE = re.compile(r"^##\s+(?:\d+\.\s*)?Sources\s*$", re.IGNORECASE)
+TEMPLATE_SECTIONS = (
+    ("Objectives", re.compile(r"^##\s+(?:\d+\.\s*)?Objectives\s*$", re.IGNORECASE)),
+    ("Sources", re.compile(r"^##\s+(?:\d+\.\s*)?Sources\s*$", re.IGNORECASE)),
+)
+OBJECTIVES_RE = TEMPLATE_SECTIONS[0][1]
+SOURCES_RE = TEMPLATE_SECTIONS[1][1]
 LEVEL3_RE = re.compile(r"^###\s+(.*)$")
 LEVEL4_RE = re.compile(r"^####\s+(.*)$")
 NUMBERED_RE = re.compile(r"^\d+(?:\.\d+)*\.?\s*(.*)$")
@@ -117,10 +121,10 @@ def validate(text):
 
     for section in sections:
         heading = section["heading"]
-        if not (OBJECTIVES_RE.match(heading) or SOURCES_RE.match(heading)):
+        if not any(pattern.match(heading) for _, pattern in TEMPLATE_SECTIONS):
             return "section outside template: %s" % heading[3:].strip()
 
-    for name, pattern in (("Objectives", OBJECTIVES_RE), ("Sources", SOURCES_RE)):
+    for name, pattern in TEMPLATE_SECTIONS:
         matches = [s for s in sections if pattern.match(s["heading"])]
         if len(matches) > 1:
             return "duplicate section: %s" % name

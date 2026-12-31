@@ -10,9 +10,12 @@ ROOT = Path(__file__).resolve().parents[2]
 VALIDATOR = ROOT / ".agents" / "skills" / "ap-report" / "scripts" / "validate_report.py"
 FIXTURE_REPORT = ROOT / "tests" / "annual-plan" / "fixtures" / "expected-report.md"
 
+OBJECTIVES_HEADING = "## 1. Objectives"
+SOURCES_HEADING = "## 2. Sources"
+
 VALID = """# Annual plan 2031
 
-## 1. Objectives
+{objectives}
 
 ### 1.1 Objective one
 
@@ -52,16 +55,16 @@ Imagine 31 March 2031 and the step failed:
 
 - **Behavioural risks and mitigation**: one risk, one mitigation.
 
-## 2. Sources
+{sources}
 
 - **Title**: Own notes
 - **Kind**: own notes
 - **URI**: notes.md
-"""
+""".format(objectives=OBJECTIVES_HEADING, sources=SOURCES_HEADING)
 
 OBJECTIVE_MARKER = "### 1.1 Objective one"
 SUB_MARKER = "#### 1.1.1 Sub-objective one"
-SOURCES_MARKER = "## 2. Sources"
+SOURCES_MARKER = SOURCES_HEADING
 
 
 def run_validator(text=None, path=None, args=None):
@@ -102,11 +105,11 @@ class ValidReportTest(unittest.TestCase):
         self.assertEqual(result.stderr, "")
 
     def test_five_objectives_exit_zero(self):
-        block = VALID.split("## 1. Objectives\n")[1].split(SOURCES_MARKER)[0]
-        head = VALID.split("## 1. Objectives\n")[0]
+        block = VALID.split(OBJECTIVES_HEADING + "\n")[1].split(SOURCES_MARKER)[0]
+        head = VALID.split(OBJECTIVES_HEADING + "\n")[0]
         sources = VALID.split(SOURCES_MARKER)[1]
         result = run_validator(
-            head + "## 1. Objectives\n" + block * 5 + SOURCES_MARKER + sources
+            head + OBJECTIVES_HEADING + "\n" + block * 5 + SOURCES_MARKER + sources
         )
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stderr, "")
@@ -127,22 +130,22 @@ class FailureReasonTest(unittest.TestCase):
         self.assertEqual(result.stderr, "ERROR: %s\n" % expected)
 
     def test_missing_objectives_section(self):
-        text = VALID.replace("## 1. Objectives\n", "")
+        text = VALID.replace(OBJECTIVES_HEADING + "\n", "", 1)
         text = text.split(OBJECTIVE_MARKER)[0] + SOURCES_MARKER + text.split(SOURCES_MARKER)[1]
         self.assert_reason(text, "objectives section is missing")
 
     def test_no_objectives(self):
-        head, rest = VALID.split("## 1. Objectives\n")
+        head, rest = VALID.split(OBJECTIVES_HEADING + "\n")
         sources = rest.split(SOURCES_MARKER)[1]
-        self.assert_reason(head + "## 1. Objectives\n\n" + SOURCES_MARKER + sources,
+        self.assert_reason(head + OBJECTIVES_HEADING + "\n\n" + SOURCES_MARKER + sources,
                            "objectives count out of bounds: 0")
 
     def test_too_many_objectives(self):
-        block = VALID.split("## 1. Objectives\n")[1].split(SOURCES_MARKER)[0]
-        head = VALID.split("## 1. Objectives\n")[0]
+        block = VALID.split(OBJECTIVES_HEADING + "\n")[1].split(SOURCES_MARKER)[0]
+        head = VALID.split(OBJECTIVES_HEADING + "\n")[0]
         sources = VALID.split(SOURCES_MARKER)[1]
         self.assert_reason(
-            head + "## 1. Objectives\n" + block * 6 + SOURCES_MARKER + sources,
+            head + OBJECTIVES_HEADING + "\n" + block * 6 + SOURCES_MARKER + sources,
             "objectives count out of bounds: 6",
         )
 
@@ -299,13 +302,13 @@ class FailureReasonTest(unittest.TestCase):
 
     def test_duplicate_objectives_section(self):
         self.assert_reason(
-            VALID + "\n## 1. Objectives\n",
+            VALID + "\n" + OBJECTIVES_HEADING + "\n",
             "duplicate section: Objectives",
         )
 
     def test_duplicate_sources_section(self):
         self.assert_reason(
-            VALID + "\n## 2. Sources\n",
+            VALID + "\n" + SOURCES_HEADING + "\n",
             "duplicate section: Sources",
         )
 
