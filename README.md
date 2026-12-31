@@ -21,6 +21,14 @@ Each `SKILL.md` carries a `name`, a trigger-rich `description`, and a `license`.
 
 Copy a skill directory into the skills folder your agent runtime reads, for example `.agents/skills/` at a project root, or your user-level skills directory.
 
+## Agents
+
+Declarative agent roles live under `.agents/agents/<role>.md`. Each role file carries frontmatter with `name`, `description` and `when_to_use`, and sections for inputs, outputs, forbidden actions and the inline-degradation clause.
+
+Roles: `pyr-interviewer`, `pyr-analyst`, `pyr-writer`, `review-lessons`, `review-contrast`.
+
+Degradation rule: when a role file is unavailable or the runtime has no subagents, the parent runs the same rules inline and says so in one line; no role holds authority a skill does not have.
+
 ## License
 
 Apache-2.0. See `LICENSE`.
