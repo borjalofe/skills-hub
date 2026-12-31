@@ -43,6 +43,9 @@ class CliFailureTest(unittest.TestCase):
         self.assertTrue(lines[0].startswith("ERROR: cannot read "))
         self.assertNotIn("Traceback", result.stderr)
 
+    @unittest.skipUnless(
+        os.name == "posix", "the file mode is POSIX-only"
+    )
     def test_unreadable_path_exits_two_with_one_line(self):
         if os.geteuid() == 0:
             self.skipTest("root ignores the file mode")
