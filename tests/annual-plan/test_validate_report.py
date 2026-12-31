@@ -235,6 +235,26 @@ class FailureReasonTest(unittest.TestCase):
             "section outside template: 3. Appendix",
         )
 
+    def test_duplicate_objectives_section(self):
+        self.assert_reason(
+            VALID + "\n## 1. Objectives\n",
+            "duplicate section: Objectives",
+        )
+
+    def test_duplicate_sources_section(self):
+        self.assert_reason(
+            VALID + "\n## 2. Sources\n",
+            "duplicate section: Sources",
+        )
+
+    def test_unexpected_content_before_first_objective(self):
+        self.assert_reason(
+            VALID.replace(
+                OBJECTIVE_MARKER, "A stray paragraph.\n\n" + OBJECTIVE_MARKER
+            ),
+            "unexpected content before the first objective",
+        )
+
     def test_source_entry_extra_field(self):
         self.assert_reason(
             VALID + "- **Note**: extra content.\n",
