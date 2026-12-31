@@ -11,7 +11,9 @@ same shape; an optional sources section whose entries carry only title,
 kind and URI; and no section outside the template.
 
 Exit 1 with one line "ERROR: <reason>" on stderr when the report breaks a
-rule. The validator never writes to any file.
+rule. Exit 2 with one line "ERROR: <reason>" on stderr when the report
+path cannot be read or decoded, and with the usage line when the argument
+count is wrong. The validator never writes to any file.
 """
 
 import re
@@ -186,8 +188,15 @@ def main(argv):
     if len(argv) != 2:
         print("usage: validate_report.py <report.md>", file=sys.stderr)
         return 2
-    with open(argv[1], encoding="utf-8") as handle:
-        text = handle.read()
+    try:
+        with open(argv[1], encoding="utf-8") as handle:
+            text = handle.read()
+    except OSError:
+        print("ERROR: cannot read %s" % argv[1], file=sys.stderr)
+        return 2
+    except UnicodeDecodeError:
+        print("ERROR: cannot decode %s" % argv[1], file=sys.stderr)
+        return 2
     error = validate(text)
     if error is not None:
         print("ERROR: %s" % error, file=sys.stderr)
