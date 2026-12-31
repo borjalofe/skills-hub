@@ -3,6 +3,10 @@
 
 Invocation: python3 validate_report.py <report.md>
 
+Exit 2 with the usage line when the argument count is wrong, or with one
+line "ERROR: <reason>" on stderr when the report path cannot be read or
+decoded.
+
 Exit 0 with no output when the report satisfies the ap-report template:
 an objectives section holding 1 to 5 objectives, each with a title, an
 SMART subsection, a goal card with its four fields and a pre-mortem with
@@ -237,8 +241,15 @@ def main(argv):
     if len(argv) != 2:
         print("usage: validate_report.py <report.md>", file=sys.stderr)
         return 2
-    with open(argv[1], encoding="utf-8") as handle:
-        text = handle.read()
+    try:
+        with open(argv[1], encoding="utf-8") as handle:
+            text = handle.read()
+    except OSError:
+        print("ERROR: cannot read %s" % argv[1], file=sys.stderr)
+        return 2
+    except UnicodeDecodeError:
+        print("ERROR: cannot decode %s" % argv[1], file=sys.stderr)
+        return 2
     error = validate(text)
     if error is not None:
         print("ERROR: %s" % error, file=sys.stderr)
