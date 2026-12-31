@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Deterministic structure validator for an annual plan report.
+
+Invocation: python3 validate_report.py <report.md>
+
+Exit 0 with no output when the report satisfies the ap-report template:
+an objectives section holding 1 to 5 objectives, each with a title, an
+SMART subsection, a goal card with its four fields and a pre-mortem with
+at least one risk entry, and 1 to 4 sub-objectives per objective with the
+same shape; an optional sources section whose entries carry only title,
+kind and URI; and no section outside the template.
+
+Exit 1 with one line "ERROR: <reason>" on stderr when the report breaks a
+rule. The validator never writes to any file.
+"""
+
+import re
+import sys
+
+OBJECTIVES_RE = re.compile(r"^##\s+(?:\d+\.\s*)?Objectives\s*$", re.IGNORECASE)
+SOURCES_RE = re.compile(r"^##\s+(?:\d+\.\s*)?Sources\s*$", re.IGNORECASE)
+LEVEL3_RE = re.compile(r"^###\s+(.*)$")
+LEVEL4_RE = re.compile(r"^####\s+(.*)$")
+NUMBERED_RE = re.compile(r"^\d+(?:\.\d+)*\.?\s*(.*)$")
+SUB_OBJECTIVE_RE = re.compile(r"^\d+\.\d+\.\d+\.?\s*(.*)$")
+FIELD_RE = re.compile(r"^-\s+\*\*([^*]+)\*\*\s*:\s*(.*)$")
+
+GOAL_CARD_FIELDS = [
+    "ambitious goal",
+    "difficulty",
+    "why",
+    "feeling hoped for on completion",
+]
+SUBSECTIONS = {"smart": "SMART", "goal card": "goal card", "pre-mortem": "pre-mortem"}
+SOURCE_FIELDS = {"title", "kind", "uri"}
+
+
+def _split_sections(lines):
+    sections = []
+    current = None
+    for index, line in enumerate(lines):
+        if line.startswith("## "):
+            current = {"heading": line.strip(), "lines": []}
+            sections.append(current)
+        elif current is not None:
+            current["lines"].append((index, line))
+    return sections
+
+
+def _title_from_heading(text):
+    stripped = text.strip()
+    match = NUMBERED_RE.match(stripped)
+    if match:
+        return match.group(1).strip()
+    return stripped
+
+
+def _analyze_actor(actor, kind):
+    """Check one objective or sub-objective for its required parts."""
+    if not actor["title"]:
+        return "%s is missing its title" % kind
+    for key, label in SUBSECTIONS.items():
+        if key not in actor["parts"]:
+            return "%s is missing a %s subsection" % (kind, label)
+        if not any(line.strip() for _, line in actor["parts"][key]):
+            return "%s has an empty %s subsection" % (kind, label)
+
+    card_fields = set()
+    for _, line in actor["parts"]["goal card"]:
+        match = FIELD_RE.match(line.strip())
+        if match:
+            card_fields.add(match.group(1).strip().lower())
+    for field in GOAL_CARD_FIELDS:
+        if field not in card_fields:
+            return "goal card is missing field: %s" % field
+
+    risks = [
+        line
+        for _, line in actor["parts"]["pre-mortem"]
+        if line.strip().startswith("- ")
+    ]
+    if not risks:
+        return "pre-mortem has no risk entry"
+    return None
+
+
+def validate(text):
+    """Return the first rule the report breaks, or None when it is valid."""
+    lines = text.splitlines()
+    sections = _split_sections(lines)
+
+    for section in sections:
+        heading = section["heading"]
+        if not (OBJECTIVES_RE.match(heading) or SOURCES_RE.match(heading)):
+            return "section outside template: %s" % heading[3:].strip()
+
+    objectives_section = next(
+        (s for s in sections if OBJECTIVES_RE.match(s["heading"])), None
+    )
+    if objectives_section is None:
+        return "objectives section is missing"
+
+    objectives = []
+    current_objective = None
+    current_sub = None
+    current_actor = None
+    current_part = None
+
+    for _, line in objectives_section["lines"]:
+        level4 = LEVEL4_RE.match(line)
+        level3 = LEVEL3_RE.match(line) if not level4 else None
+
+        if level3:
+            current_objective = {
+                "title": _title_from_heading(level3.group(1)),
+                "parts": {},
+                "subs": [],
+            }
+            objectives.append(current_objective)
+            current_sub = None
+            current_actor = current_objective
+            current_part = None
+            continue
+
+        if level4:
+            heading = level4.group(1).strip()
+            sub_match = SUB_OBJECTIVE_RE.match(heading)
+            key = heading.lower().rstrip(".")
+            if sub_match:
+                if current_objective is None:
+                    return "sub-objective outside an objective: %s" % heading
+                current_sub = {
+                    "title": sub_match.group(1).strip(),
+                    "parts": {},
+                }
+                current_objective["subs"].append(current_sub)
+                current_actor = current_sub
+                current_part = None
+                continue
+            if key in SUBSECTIONS:
+                if current_actor is None:
+                    return "subsection outside an objective: %s" % heading
+                current_part = key
+                current_actor["parts"][key] = []
+                continue
+            return "section outside template: %s" % heading
+
+        if current_actor is not None and current_part is not None:
+            current_actor["parts"][current_part].append((0, line))
+
+    if not objectives:
+        return "objectives count out of bounds: 0"
+    if len(objectives) > 5:
+        return "objectives count out of bounds: %d" % len(objectives)
+
+    for objective in objectives:
+        error = _analyze_actor(objective, "objective")
+        if error:
+            return error
+        if not objective["subs"]:
+            return "objective has no sub-objectives"
+        if len(objective["subs"]) > 4:
+            return "objective has more than 4 sub-objectives: %d" % len(
+                objective["subs"]
+            )
+        for sub in objective["subs"]:
+            error = _analyze_actor(sub, "sub-objective")
+            if error:
+                return error
+
+    sources_section = next(
+        (s for s in sections if SOURCES_RE.match(s["heading"])), None
+    )
+    if sources_section is not None:
+        for _, line in sources_section["lines"]:
+            match = FIELD_RE.match(line.strip())
+            if match and match.group(1).strip().lower() not in SOURCE_FIELDS:
+                return "source entry has unexpected field: %s" % (
+                    match.group(1).strip()
+                )
+
+    return None
+
+
+def main(argv):
+    if len(argv) != 2:
+        print("usage: validate_report.py <report.md>", file=sys.stderr)
+        return 2
+    with open(argv[1], encoding="utf-8") as handle:
+        text = handle.read()
+    error = validate(text)
+    if error is not None:
+        print("ERROR: %s" % error, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
