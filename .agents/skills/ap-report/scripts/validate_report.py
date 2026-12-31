@@ -11,7 +11,10 @@ same shape; an optional sources section whose entries carry only title,
 kind and URI; and no section outside the template.
 
 Exit 1 with one line "ERROR: <reason>" on stderr when the report breaks a
-rule. The validator never writes to any file.
+rule: a missing objectives section, a duplicated Objectives or Sources
+section, content before the first objective, an objective or sub-objective
+out of the template shape, and a section outside the template. The
+validator never writes to any file.
 """
 
 import re
@@ -94,6 +97,11 @@ def validate(text):
         if not (OBJECTIVES_RE.match(heading) or SOURCES_RE.match(heading)):
             return "section outside template: %s" % heading[3:].strip()
 
+    for name, pattern in (("Objectives", OBJECTIVES_RE), ("Sources", SOURCES_RE)):
+        matches = [s for s in sections if pattern.match(s["heading"])]
+        if len(matches) > 1:
+            return "duplicate section: %s" % name
+
     objectives_section = next(
         (s for s in sections if OBJECTIVES_RE.match(s["heading"])), None
     )
@@ -109,6 +117,14 @@ def validate(text):
     for _, line in objectives_section["lines"]:
         level4 = LEVEL4_RE.match(line)
         level3 = LEVEL3_RE.match(line) if not level4 else None
+
+        if (
+            current_objective is None
+            and line.strip()
+            and not level3
+            and not level4
+        ):
+            return "unexpected content before the first objective"
 
         if level3:
             current_objective = {
