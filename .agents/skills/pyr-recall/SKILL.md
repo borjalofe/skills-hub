@@ -39,6 +39,7 @@ Not for: scoring or the 20% proposal (`review-distill`), plan contrast (`review-
 | Interview mode chosen | Walk the window week by week following `references/weekly-interview.md`, one round per week |
 | Item missing its person, activity or commitment, or its peak emotion | Ask for the missing part; never record an incomplete item |
 | Checkpoint version or window mismatch | Ask the user before restarting; never resume silently |
+| Human offers a pasted year summary | Offer the fast path only after explaining the lost weekly granularity and receiving an explicit confirmation; a refusal stays on the weekly walk |
 
 ## Execution Steps
 
@@ -58,11 +59,17 @@ Not for: scoring or the 20% proposal (`review-distill`), plan contrast (`review-
 5. Write `assets/checkpoint-template.json` with the version, the window and the completed week index after each completed week.
 6. Return the two columns and the last completed week index.
 
+### Fast path
+
+1. Offer the fast path only when the human offers a pasted year summary: explain that it skips the weekly rounds and loses the weekly granularity, then ask for an explicit confirmation.
+2. Without a clear yes, stay on the weekly walk.
+3. On the explicit yes, record the items in the two columns from the summary, record the grain as `summary` instead of a week index, and write no checkpoint; a later resume reports the `summary` grain and never pretends to have a completed week index.
+
 ## Output Contract
 
 Source mode: the collected material per source, a source record with kind, title and URI for each source, and the explicit list of gaps with what the user answered or what remains open.
 
-Interview mode: the two columns, `POSITIVE` and `NEGATIVE`, each item naming the person, activity or commitment with its peak emotion and sign, plus the window and the completed week index from the checkpoint.
+Interview mode: the two columns, `POSITIVE` and `NEGATIVE`, each item naming the person, activity or commitment with its peak emotion and sign, plus the window and the completed week index from the checkpoint, or the grain `summary` for a fast-path run.
 
 Stopped: the reason, the failed source, and what would unblock it.
 
