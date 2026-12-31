@@ -8,13 +8,11 @@ an objectives section holding 1 to 5 objectives, each with a title, an
 SMART subsection, a goal card with its four fields and a pre-mortem with
 at least one risk entry, and 1 to 4 sub-objectives per objective with the
 same shape; an optional sources section whose entries carry only title,
-kind and URI; and no section outside the template.
+kind and URI, with no missing field and no free text beside the entries;
+and no section outside the template.
 
 Exit 1 with one line "ERROR: <reason>" on stderr when the report breaks a
-rule: a missing objectives section, an objective or sub-objective out of
-the template shape, a section outside the template, and a sources entry
-that lacks title, kind or URI, carries another field or sits beside free
-text. The validator never writes to any file.
+rule. The validator never writes to any file.
 """
 
 import re
