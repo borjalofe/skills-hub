@@ -25,7 +25,7 @@ Copy a skill directory into the skills folder your agent runtime reads, for exam
 
 Declarative agent roles live under `.agents/agents/<role>.md`. Each role file carries frontmatter with `name`, `description` and `when_to_use`, and sections for inputs, outputs, forbidden actions and the inline-degradation clause.
 
-Roles: `pyr-interviewer`, `pyr-analyst`, `pyr-writer`, `review-lessons`, `review-contrast`.
+Roles: `pyr-interviewer`, `pyr-analyst`, `pyr-writer`, `review-lessons`, `review-contrast`, `plan-interviewer`, `plan-planner`, `plan-writer`.
 
 Degradation rule: when a role file is unavailable or the runtime has no subagents, the parent runs the same rules inline and says so in one line; no role holds authority a skill does not have.
 
