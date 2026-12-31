@@ -245,14 +245,17 @@ def main(argv):
     if len(argv) != 2:
         print("usage: validate_report.py <report.md>", file=sys.stderr)
         return 2
+    shown_path = argv[1]
+    if "\n" in shown_path or "\r" in shown_path:
+        shown_path = repr(shown_path)
     try:
         with open(argv[1], encoding="utf-8") as handle:
             text = handle.read()
     except OSError:
-        print("ERROR: cannot read %s" % argv[1], file=sys.stderr)
+        print("ERROR: cannot read %s" % shown_path, file=sys.stderr)
         return 2
     except UnicodeDecodeError:
-        print("ERROR: cannot decode %s" % argv[1], file=sys.stderr)
+        print("ERROR: cannot decode %s" % shown_path, file=sys.stderr)
         return 2
     error = validate(text)
     if error is not None:
