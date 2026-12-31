@@ -58,6 +58,23 @@ def _title_from_heading(text):
     return stripped
 
 
+def classify_level4_heading(heading):
+    """Say what a level-4 heading means in the template.
+
+    A numbered shape like "1.1.1 Short title" is a sub-objective. A named
+    heading is a subsection when it is SMART, Goal card or Pre-mortem. Any
+    other heading is unknown and breaks the template.
+    """
+    heading = heading.strip()
+    sub_match = SUB_OBJECTIVE_RE.match(heading)
+    if sub_match:
+        return "sub-objective", sub_match.group(1).strip()
+    key = heading.lower().rstrip(".")
+    if key in SUBSECTIONS:
+        return "subsection", key
+    return "unknown", heading
+
+
 def _analyze_actor(actor, kind):
     """Check one objective or sub-objective for its required parts."""
     if not actor["title"]:
@@ -114,7 +131,7 @@ def validate(text):
     current_actor = None
     current_part = None
 
-    for _, line in objectives_section["lines"]:
+    for line_index, line in objectives_section["lines"]:
         level4 = LEVEL4_RE.match(line)
         level3 = LEVEL3_RE.match(line) if not level4 else None
 
@@ -140,29 +157,28 @@ def validate(text):
 
         if level4:
             heading = level4.group(1).strip()
-            sub_match = SUB_OBJECTIVE_RE.match(heading)
-            key = heading.lower().rstrip(".")
-            if sub_match:
+            kind, value = classify_level4_heading(heading)
+            if kind == "sub-objective":
                 if current_objective is None:
                     return "sub-objective outside an objective: %s" % heading
                 current_sub = {
-                    "title": sub_match.group(1).strip(),
+                    "title": value,
                     "parts": {},
                 }
                 current_objective["subs"].append(current_sub)
                 current_actor = current_sub
                 current_part = None
                 continue
-            if key in SUBSECTIONS:
+            if kind == "subsection":
                 if current_actor is None:
                     return "subsection outside an objective: %s" % heading
-                current_part = key
-                current_actor["parts"][key] = []
+                current_part = value
+                current_actor["parts"][value] = []
                 continue
             return "section outside template: %s" % heading
 
         if current_actor is not None and current_part is not None:
-            current_actor["parts"][current_part].append((0, line))
+            current_actor["parts"][current_part].append((line_index, line))
 
     if not objectives:
         return "objectives count out of bounds: 0"
