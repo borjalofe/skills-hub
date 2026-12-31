@@ -48,3 +48,11 @@ Eight blocks in fixed order. One block per turn, one checkpoint write after each
 ## Checkpoint write
 
 After each completed block the skill appends the answers to the checkpoint file at the confirmed path and rewrites `last_completed_block` with that block index. A block the human skipped is recorded as `skipped` with its index and never blocks the next one.
+
+## Fast path
+
+The fast path accepts one pasted year summary instead of the eight blocks. It starts only after the human answers an explicit confirmation that names the lost granularity: without the block answers the goal card and the pre-mortem rely on the summary alone.
+
+- Confirmed: take the pasted summary, record `source: summary` in the checkpoint with the summary text as the single answer, and return it as the interview material.
+- Declined, ignored or unanswered: start the block interview at block 1.
+- The checkpoint rule is unchanged: one write after the fast-path step completes, at the confirmed path.
