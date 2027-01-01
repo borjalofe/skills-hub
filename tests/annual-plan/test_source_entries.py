@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-VALIDATOR = ROOT / ".agents" / "skills" / "ap-report" / "scripts" / "validate_report.py"
+VALIDATOR = ROOT / ".agents" / "skills" / "plan-report" / "assets" / "validate_annual_report.py"
 FIXTURE_REPORT = ROOT / "tests" / "annual-plan" / "fixtures" / "expected-report.md"
 
 TITLE_LINE = "- **Title**: Long-term goals note (synthetic)\n"

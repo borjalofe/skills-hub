@@ -1,6 +1,6 @@
 # Annual plan interview blocks
 
-Eight blocks in fixed order. One block per turn, one checkpoint write after each completed block. A block is skipped only when the human says so.
+These are the eight blocks `plan-interview` walks when `horizon=annual-plan`. Eight blocks in fixed order. One block per turn, one checkpoint write after each completed block. A block is skipped only when the human says so.
 
 ## 1. Target year
 

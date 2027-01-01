@@ -21,6 +21,7 @@ Not for: proposing objectives (`plan-goals`), rendering a report (`plan-report`)
 
 - `horizon` is required. Accepted values: `annual-plan`, `quarter-plan`, `quarter-review`. If it is missing or outside the list, ask once.
 - For `horizon=quarter-review`, a block is one of the 13 complete ISO weeks of the calendar quarter. The checkpoint records `horizon=quarter-review`, the quarter and the last completed week.
+- For `horizon=annual-plan`, the blocks are the eight named annual blocks of `references/annual-interview-blocks.md`, in order: target year, life areas, current position, constraints, candidate objectives, candidate sub-objectives, risks and desired feeling.
 - Every other horizon keeps the same block-and-checkpoint rule with its own block unit.
 
 ## Hard Rules
@@ -43,6 +44,7 @@ Not for: proposing objectives (`plan-goals`), rendering a report (`plan-report`)
 | Checkpoint file present on start | Validate version, horizon, target period and last completed block |
 | Any of the four fields mismatches | Refuse to resume; state the mismatch and ask how to proceed |
 | Checkpoint matches | Resume at the block after the last completed one |
+| `horizon=annual-plan` and the checkpoint path is not confirmed | Ask for the path and wait for the confirmation; never write anywhere else |
 | User asks for the fast path | Explain the lost granularity, wait for explicit confirmation |
 | Fast path confirmed | Run it and record the confirmation; keep unconfirmed blocks as skipped |
 | User skips a block | Record it as skipped and continue |
@@ -54,9 +56,10 @@ Not for: proposing objectives (`plan-goals`), rendering a report (`plan-report`)
 2. On start, look for a checkpoint. Validate version, horizon, target period and last completed block; refuse on any mismatch.
 3. With a valid checkpoint, resume at the next block. Otherwise start at the first block.
 4. For `horizon=quarter-review`, walk the 13 complete ISO weeks of the calendar quarter, one week per block.
-5. After each completed block, write the checkpoint with version, horizon, target period and last completed block.
-6. Offer the fast path only after explaining the lost granularity; run it only on explicit confirmation.
-7. Return the collected blocks, the skipped ones and the checkpoint path to the calling skill.
+5. For `horizon=annual-plan`, walk the eight blocks of `references/annual-interview-blocks.md` in order, one block per turn, and keep the annual candidate sub-objectives block in the walk.
+6. After each completed block, write the checkpoint with version, horizon, target period and last completed block.
+7. Offer the fast path only after explaining the lost granularity; run it only on explicit confirmation.
+8. Return the collected blocks, the skipped ones and the checkpoint path to the calling skill.
 
 ## Checkpoint Shape
 
@@ -65,6 +68,7 @@ Not for: proposing objectives (`plan-goals`), rendering a report (`plan-report`)
 - `target_period`: the year, the quarter or the ISO week range being planned.
 - `last_completed_block`: the last completed block, or `none`.
 - `skipped_blocks`: the blocks the user skipped.
+- `source`: `blocks` after the block interview, `summary` after the fast path, so the reduced granularity travels with the plan.
 
 ## Output Contract
 
@@ -78,4 +82,4 @@ The interview role is declarative and may be absent. When it is unavailable, run
 
 ## References
 
-No reference files: the whole contract lives in this file.
+- `references/annual-interview-blocks.md` - the eight annual blocks in order with the questions each one asks, the annual checkpoint write rule and the annual fast path.

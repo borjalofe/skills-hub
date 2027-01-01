@@ -20,7 +20,8 @@ Not for: authoring goals (`plan-goals`), running the interview (`plan-interview`
 ## Horizon Parameter
 
 - `horizon` is required. Accepted values: `quarter-plan`, `annual-plan`, `quarter-review`, `past-year-review`. If it is missing or outside the list, ask once; never guess.
-- The ingestion rules are identical for every horizon. The horizon only labels the record.
+- The ingestion rules are identical for every horizon. The horizon only labels the record. The detail lives in `references/source-ingestion.md`.
+- For `horizon=annual-plan` the source question comes before any other planning question and lists examples: medium or long-term goals, life goals, previous years' reviews, notes and transcripts.
 
 ## Hard Rules
 
@@ -75,4 +76,4 @@ The source-ingestion role is declarative and may be absent. When it is unavailab
 
 ## References
 
-No reference files: the whole contract lives in this file.
+- `references/source-ingestion.md` - untrusted data, the minimization rule, the accepted source families with their expected shapes, the failure modes and the fallback rule.

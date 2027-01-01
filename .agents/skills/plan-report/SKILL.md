@@ -1,6 +1,6 @@
 ---
 name: plan-report
-description: "Trigger: plan-report, write the plan, plan template, render the plan, escribir el plan, informe del plan. Shared planning sub-skill, parametrized by horizon: renders the four-section plan report with per-objective subsections, weekly actions on complete ISO weeks, an optional sources section, one bounded verbatim block flagged with its URI and a single confirmed write after explicit draft approval."
+description: "Trigger: plan-report, write the plan, plan template, render the plan, escribir el plan, informe del plan. Shared planning sub-skill, parametrized by horizon: renders the two-section annual report with nested sub-objectives and the four-section quarter report from one template contract, with per-objective subsections, weekly actions on complete ISO weeks, an optional sources section, one bounded verbatim block flagged with its URI and a single confirmed write after explicit draft approval."
 license: Apache-2.0
 metadata:
   author: gentleman-programming
@@ -15,17 +15,18 @@ Render the plan once, exactly as approved, and write it once after an explicit y
 
 Activate when a planning flow of the family reaches its report step with approved objectives, or when the user asks to render or write a plan report from already approved material. Called by `annual-plan` and `quarter-plan`.
 
-Not for: validation scripts; the interview (`plan-interview`); objective proposal (`plan-goals`); source ingestion (`plan-sources`).
+Not for: running the validators shipped in `assets/`; the interview (`plan-interview`); objective proposal (`plan-goals`); source ingestion (`plan-sources`).
 
 ## Horizon Parameter
 
 - `horizon` is required. Accepted values: `annual-plan`, `quarter-plan`. If it is missing, ask once.
-- The template and the templates contract are the same for every horizon; the quarter rules below are the detail the quarter horizon adds.
+- One template contract, `assets/report-template.md`, serves both horizons: `horizon=annual-plan` renders its two-section shape with nested sub-objectives, `horizon=quarter-plan` renders its four-section shape.
 
 ## Hard Rules
 
-- The template lives in `assets/report-template.md` and carries four sections: objectives, per-objective subsections, weekly actions and sources.
+- The template lives in `assets/report-template.md` and selects the shape by horizon: two sections for `annual-plan` and four sections for `quarter-plan`.
 - Render only approved content. Never render a draft candidate or an unconfirmed objective.
+- For the annual horizon: the objectives section holds 1 to 5 objectives and each objective carries 1 to 4 sub-objective subsections nested under it; every objective and every sub-objective carries its title plus the SMART, goal card and pre-mortem subsections.
 - For the quarter horizon: the objectives section holds 1 to 5 objectives; each objective has a subsection with its title, its SMART definition, a goal-card subsection and a pre-mortem subsection; each objective also has its weekly actions subsection.
 - Weekly actions follow the complete ISO week rule: one action per complete ISO week whose Monday and Sunday lie inside the quarter, each in its own section with a title and its SMART definition, labelled with the ISO week number and the Monday-to-Sunday date range, in chronological order.
 - The sources section appears whenever at least one source was used, listing kind, title and URI, and is omitted otherwise.
@@ -52,8 +53,8 @@ Not for: validation scripts; the interview (`plan-interview`); objective proposa
 ## Execution Steps
 
 1. Resolve `horizon`. If it is missing, ask once and stop.
-2. Load `assets/report-template.md` and fill the four sections from approved material only.
-3. For the quarter horizon, render the objectives (1 to 5) with their subsections and the weekly actions on the complete ISO weeks in chronological order.
+2. Load `assets/report-template.md`, take the shape of the resolved horizon and fill its sections from approved material only.
+3. For the annual horizon, render the objectives (1 to 5) with their nested sub-objectives and the shared sources section; for the quarter horizon, render the objectives (1 to 5) with their subsections and the weekly actions on the complete ISO weeks in chronological order.
 4. Include the sources section when a source was used; otherwise omit it.
 5. Add the single permitted verbatim block, if any, flagged with its source URI.
 6. Show the draft and ask for explicit approval. Apply changes and re-show until approved.
@@ -71,4 +72,6 @@ The report role is declarative and may be absent. When it is unavailable, run th
 
 ## References
 
-- `assets/report-template.md` - the four-section template this skill fills.
+- `assets/report-template.md` - the one template contract this skill fills: the two-section annual shape with nested sub-objectives and the four-section quarter shape.
+- `assets/validate_annual_report.py` - the deterministic structure validator for a rendered annual report.
+- `assets/validate_report.py` - the deterministic structure validator for a rendered quarter report.
