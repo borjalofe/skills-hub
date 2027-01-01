@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Deterministic structure validator for an annual plan report.
 
-Invocation: python3 validate_report.py <report.md>
+Invocation: python3 validate_annual_report.py <report.md>
 
 Exit 2 with the usage line when the argument count is wrong, or with one
 line "ERROR: <reason>" on stderr when the report path cannot be read or
 decoded.
 
-Exit 0 with no output when the report satisfies the ap-report template:
+Exit 0 with no output when the report satisfies the plan-report
+template for the annual horizon:
 an objectives section holding 1 to 5 objectives, each with a title, an
 SMART subsection, a goal card with its four fields and a pre-mortem with
 at least one risk entry, and 1 to 4 sub-objectives per objective with the

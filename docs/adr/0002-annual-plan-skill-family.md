@@ -1,7 +1,8 @@
 # ADR 0002: Annual plan skill family with goal card and pre-mortem per objective
 
-- Status: accepted
+- Status: accepted, partly superseded by ADR 0003
 - Date: 2026-12-31
+- Note: the `ap-*` phase skills and agent roles named below were retired into the shared `plan-*` family; the annual contract they carried now lives there, unchanged. See ADR 0003.
 
 ## Context
 

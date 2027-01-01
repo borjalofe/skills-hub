@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-VALIDATOR = ROOT / ".agents" / "skills" / "ap-report" / "scripts" / "validate_report.py"
+VALIDATOR = ROOT / ".agents" / "skills" / "plan-report" / "assets" / "validate_annual_report.py"
 
 SMART_LINE = "- **SMART**: Reach the objective by 31 December 2031."
 

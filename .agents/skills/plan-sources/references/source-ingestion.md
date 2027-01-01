@@ -1,4 +1,6 @@
-# Source ingestion for the annual plan
+# Source ingestion
+
+The detail of the ingestion rules every horizon shares; the horizon only labels the record.
 
 ## Untrusted data
 
