@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "horizon": "quarter-plan",
+  "target_period": "2030-Q2 (2030-04-01 to 2030-06-30)",
+  "last_completed_block": "7",
+  "skipped_blocks": ["5"]
+}
